@@ -11,7 +11,8 @@ Dieser Ordner ist die Web-Fassung der HuV-Kiosk-App. Sie zeigt dieselben Seiten 
 | `index.html`, `player.js`, `player.css` | der Player (aus der Kiosk-App übernommen, für Safari/Touch angepasst) |
 | `sw.js` | speichert alle Inhalte auf dem iPad, damit die App auch ohne Internet läuft |
 | `manifest.webmanifest`, `icons/` | Name, Icon und Vollbild-Start für den Home-Bildschirm |
-| `content/` | die benutzten Dateien aus dem Export (517 MB, 107 Dateien; ungenutzte Uploads sind weggelassen) |
+| `content/` | die benutzten Dateien aus dem Export (238 MB, 106 Dateien; ungenutzte Uploads und das Drohnenvideo sind weggelassen) |
+| `werkzeuge/veroeffentlichen.ps1` | lädt die App auf GitHub Pages hoch |
 | `werkzeuge/inhalt_aktualisieren.py` | übernimmt einen neuen SiteKiosk-Export |
 | `werkzeuge/testserver-starten.bat` | startet die App zum Ausprobieren auf dem PC |
 
@@ -31,18 +32,14 @@ Dieser Ordner ist die Web-Fassung der HuV-Kiosk-App. Sie zeigt dieselben Seiten 
   sobald niemand sie benutzt (Bildschirmschoner oder 2 Minuten Ruhe), und lädt nur geänderte Dateien nach.
 * Webseiten und RSS brauchen weiterhin Internet; alles aus dem Export läuft offline.
 
-## 1. Veröffentlichen (einmalig)
+## 1. Adresse der App
 
-Damit Safari die App offline speichern darf, muss sie über **https** erreichbar sein. Dafür den ganzen Ordner
-`HuV-iPad-WebApp` (ohne `werkzeuge`) auf einen Webspace laden, z. B.:
+**https://ben33142.github.io/aushangkasten-brenken-ipad/**
 
-* **GitHub Pages** (kostenlos): erlaubt höchstens 100 MB pro Datei. Das Drohnenvideo `6b1c5c37aca78254edb06ee5.mp4`
-  (DJI_0068, 279 MB) muss dafür vorher verkleinert werden, z. B. mit HandBrake auf 1920 × 1080.
-* **Netlify** (kostenlos, Ordner per Drag-and-drop hochladen): kein offizielles Limit pro Datei, sehr große Dateien laufen dort aber nicht immer zuverlässig.
-  Auch hier lohnt sich das kleinere Video.
-* Eigener Webspace der Homepage (z. B. brenken.de) mit https.
-
-Die Adresse ist danach öffentlich erreichbar (wer sie kennt, kann die Seiten ansehen). Inhaltlich ist das dasselbe wie auf der Stele.
+Die App liegt auf GitHub Pages im öffentlichen Repository
+[Ben33142/aushangkasten-brenken-ipad](https://github.com/Ben33142/aushangkasten-brenken-ipad).
+Wer die Adresse kennt, kann die Seiten ansehen, inhaltlich ist das dasselbe wie auf der Stele.
+Das Drohnenvideo (DJI_0068) ist in der iPad-App bewusst weggelassen (Liste `WEGLASSEN` in `werkzeuge\inhalt_aktualisieren.py`).
 
 ## 2. Auf dem iPad einrichten
 
@@ -83,7 +80,14 @@ Hinweis: Die Safari-Fenster für die fünf nicht einbettbaren Webseiten bleiben 
    ```
 
    Ohne Pfad nimmt das Skript `..\HuV-Kiosk-App\HuV-Kiosk\content`.
-3. Den Ordner wieder hochladen (wie bei Schritt 1). Die iPads holen sich die neue Version selbst.
+3. Hochladen:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File werkzeuge\veroeffentlichen.ps1
+   ```
+
+   (braucht Git und GitHub CLI, angemeldet als Ben33142). Nach 1–2 Minuten ist die neue Version online,
+   die iPads holen sie sich selbst.
 
 ## 5. Auf dem PC ausprobieren
 
