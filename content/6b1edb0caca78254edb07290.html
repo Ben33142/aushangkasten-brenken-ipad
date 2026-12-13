@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brenkener BOTE – Stele</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef3; }
+  #hinweis { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+             font: 28px Arial, sans-serif; color: #1f3b5a; }
+  #rahmen { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #e9eef3; }
+</style>
+</head>
+<body>
+<div id="hinweis">Brenkener BOTE wird geladen …</div>
+<iframe id="rahmen" title="Brenkener BOTE – aktuell"></iframe>
+<script>
+/* Lädt die vom Google-Apps-Script „Bote Stele“ erzeugte Seite und zeigt sie an.
+   Prüft alle 10 Minuten auf einen neuen Stand; bis zum ersten Erfolg jede Minute. */
+(function () {
+  var QUELLE = 'https://script.google.com/macros/s/AKfycby5MGp5jXAR2Mnwa_nR00wO06PPgbZ7CI9hfL8eHh9dfC-BWxhDvbX38i7QqeSnLq4oHg/exec?format=raw';
+  var stand = null;
+  var rahmen = document.getElementById('rahmen');
+  var hinweis = document.getElementById('hinweis');
+
+  function laden() {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', QUELLE + '&t=' + Date.now(), true);
+    xhr.onload = function () {
+      if (xhr.status !== 200) return;
+      var html = xhr.responseText;
+      var m = html.match(/name="bote-stand" content="([^"]*)"/);
+      if (!m) return;
+      if (m[1] !== stand) {
+        stand = m[1];
+        rahmen.srcdoc = html;
+        rahmen.style.display = 'block';
+        hinweis.style.display = 'none';
+      }
+    };
+    xhr.send();
+  }
+
+  laden();
+  setInterval(function () { if (stand === null) laden(); }, 60000);
+  setInterval(laden, 600000);
+})();
+</script>
+</body>
+</html>

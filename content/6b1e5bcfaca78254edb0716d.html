@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danke – Digitaler Aushangkasten Brenken</title>
+<!--
+  Danksagung für die Stele / den digitalen Aushangkasten in Brenken
+  Inhalte ergänzt aus der Präsentation „Digitaler Aushangkasten Brenken“ (13.11.2026).
+  Für SiteKiosk: Datei hochladen bzw. lokal einbinden. Läuft komplett offline,
+  keine externen Schriften oder Bilder.
+
+-->
+<style>
+  :root{
+    --gruen:#1f4d3a;
+    --gruen-dunkel:#163a2b;
+    --gold:#c9a54a;
+    --papier:#f7f3ea;
+    --karte:#ffffff;
+    --text:#24302a;
+    --leise:#5d6a62;
+    --linie:#e4dccb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--papier);
+    color:var(--text);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:clamp(17px,1.9vmin + 6px,30px);
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    cursor:default;
+    user-select:none;
+  }
+  header{
+    background:linear-gradient(160deg,var(--gruen) 0%,var(--gruen-dunkel) 100%);
+    color:#fff;
+    text-align:center;
+    padding:clamp(28px,5vmin,80px) 5vw clamp(24px,4vmin,64px);
+    position:relative;
+  }
+  header::after{
+    content:"";display:block;width:min(220px,30vw);height:4px;
+    background:var(--gold);margin:clamp(16px,2.5vmin,32px) auto 0;border-radius:2px;
+  }
+  .ueber{
+    letter-spacing:.18em;text-transform:uppercase;
+    font-size:.72em;color:#d9e6de;margin-bottom:.4em;
+  }
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;
+    font-size:clamp(48px,9vmin,150px);
+    line-height:1.05;
+  }
+  .unter{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:1.15em;color:#e8efe9;margin-top:.35em;
+  }
+  main{padding:clamp(20px,4vmin,60px) 5vw clamp(20px,3vmin,40px);max-width:1800px;margin:0 auto}
+  .einleitung{
+    max-width:46em;margin:0 auto clamp(20px,4vmin,56px);
+    text-align:center;font-size:1.05em;
+  }
+  .einleitung strong{color:var(--gruen)}
+  .raster{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5em),1fr));
+    gap:clamp(12px,2vmin,28px);
+  }
+  .karte{
+    background:var(--karte);
+    border:1px solid var(--linie);
+    border-top:5px solid var(--gruen);
+    border-radius:10px;
+    padding:1em 1.1em 1.05em;
+    box-shadow:0 2px 10px rgba(31,77,58,.06);
+    opacity:0;transform:translateY(12px);
+    animation:rein .7s ease forwards;
+  }
+  .karte.breit{grid-column:1/-1;border-top-color:var(--gold);text-align:center}
+  .karte h2{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:normal;
+    font-size:1.25em;line-height:1.2;color:var(--gruen);
+    margin-bottom:.15em;
+  }
+  .rolle{
+    font-size:.72em;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin-bottom:.45em;
+  }
+  .karte p{color:var(--leise);font-size:.92em}
+  .betrag{font-weight:700;color:var(--gruen)}
+  .platzhalter{background:#fff3a6;outline:2px dashed #d4a800;padding:0 .2em;border-radius:3px;color:#7a5d00}
+  .abschluss{
+    text-align:center;margin:clamp(24px,4.5vmin,64px) auto 0;max-width:40em;
+  }
+  .abschluss .gross{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(34px,6vmin,96px);color:var(--gruen);line-height:1.1;
+  }
+  .abschluss p{margin-top:.5em}
+  footer{
+    text-align:center;color:var(--leise);font-size:.75em;
+    padding:clamp(20px,3vmin,40px) 5vw clamp(28px,4vmin,56px);
+  }
+  footer b{color:var(--gruen);font-weight:600}
+  .gedenken .kreuz{font-family:Georgia,serif;color:var(--gold);margin-left:.25em}
+  .zahlen{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:clamp(10px,1.6vmin,22px);margin:0 auto clamp(20px,4vmin,52px);
+  }
+  .zahl{text-align:center;padding:.7em .5em;border-radius:10px;background:#e9e1cf}
+  .zahl b{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:normal;
+    font-size:1.7em;line-height:1.1;color:var(--gruen)}
+  .zahl span{font-size:.72em;color:var(--leise)}
+  .abschnitt{
+    font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:var(--gruen);
+    font-size:1.25em;text-align:center;margin:clamp(22px,4vmin,52px) 0 clamp(12px,2vmin,24px);
+  }
+  .abschnitt::after{content:"";display:block;width:3em;height:3px;background:var(--gold);margin:.35em auto 0;border-radius:2px}
+  @media (max-width:640px){.zahlen{grid-template-columns:repeat(2,1fr)}}
+  @keyframes rein{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.karte{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ueber">Digitaler Aushangkasten Brenken</div>
+  <h1>Herzlichen Dank!</h1>
+  <div class="unter">Von Brenken für Brenken</div>
+</header>
+
+<main>
+  <p class="einleitung">
+    Diese Stele ist ein <strong>Gemeinschaftswerk</strong>. Aufbauend auf dem „Brenkener Boten“ ist hier eine
+    Informations- und Bürgerplattform für unser Dorf entstanden: mit Neuigkeiten, Terminen, Vereinsleben,
+    Geschichte und Tourismus, für Bürgerinnen und Bürger, Neubürger und Gäste.
+    Möglich wurde das nur, weil viele Menschen ihre Zeit, ihr Wissen, ihre Arbeit und ihr Geld eingebracht haben.
+    Ihnen allen gilt unser aufrichtiger Dank.
+  </p>
+
+  <h2 class="abschnitt">Das Projekt in Zahlen</h2>
+  <section class="zahlen">
+    <div class="zahl"><b>2023</b><span>Projektidee &amp; Förderpreis</span></div>
+    <div class="zahl"><b>≈ 14.000 €</b><span>Gesamtinvestition</span></div>
+    <div class="zahl"><b>5.455 €</b><span>Crowdfunding</span></div>
+    <div class="zahl"><b>≈ 100</b><span>Unterstützerinnen &amp; Unterstützer</span></div>
+  </section>
+
+  <h2 class="abschnitt">Unser Dank gilt</h2>
+  <section class="raster">
+    <article class="karte gedenken" style="animation-delay:.05s">
+      <h2>Ralf Kluthe<span class="kreuz">†</span></h2>
+      <div class="rolle">In dankbarem Gedenken</div>
+      <p>Unter seiner Federführung entstand 2023 gemeinsam mit Matthias Kaup die Idee
+         einer zentralen Informationsplattform für Brenken. Dass aus seiner Idee nun Wirklichkeit geworden ist,
+         kann er leider nicht mehr miterleben. Diese Stele ist auch sein Werk.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.17s">
+      <h2>Matthias Kaup</h2>
+      <div class="rolle">Ortsvorsteher</div>
+      <p>Für seine aktive Unterstützung, auch in seiner Funktion als Ortsvorsteher, für seinen Rat und seine Bereitschaft, als Ansprechpartner für das Projekt da zu sein.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.1s">
+      <h2>Heimat- und Verkehrsverein Brenken e.&nbsp;V.</h2>
+      <div class="rolle">Träger des Projekts</div>
+      <p>Für die Idee, die Bewerbung und dafür, den Aufbau gemeinsam mit der Vereins- und Dorfgemeinschaft verlässlich getragen zu haben.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.24s">
+      <h2>Westfalen Weser</h2>
+      <div class="rolle">Förderpreis</div>
+      <p>Für die Auszeichnung als „Leuchtturm des bürgerschaftlichen Engagements in der Region“ im Programm „Ideen werden Wirklichkeit!“ und die Förderung mit rund 5.000&nbsp;€. Eingereicht wurde die Idee von Ralf Kluthe.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.31s">
+      <h2>VerbundVolksbank OWL eG</h2>
+      <div class="rolle">Co-Funding</div>
+      <p>Für 1.805&nbsp;€ Co-Funding, mit denen sie das Crowdfunding der Dorfgemeinschaft gestärkt hat.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.73s">
+      <h2>Unsere Dorfgemeinschaft</h2>
+      <div class="rolle">Crowdfunding</div>
+      <p>Rund 100 Menschen haben beim Crowdfunding <span class="betrag">5.455&nbsp;€</span> zusammengetragen. Jede einzelne Spende zeigt, wie viel den Brenkenerinnen und Brenkenern ihr Dorf bedeutet. Danke für dieses starke Zeichen!</p>
+    </article>
+    <article class="karte" style="animation-delay:0.38s">
+      <h2>Bürener Wandertag 2023</h2>
+      <div class="rolle">Einnahmen für das Projekt</div>
+      <p>Allen, die den Wandertag möglich gemacht haben: Rund 4.000&nbsp;€ aus seinen Einnahmen flossen in den digitalen Aushangkasten.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.52s">
+      <h2>Dominik Hewer</h2>
+      <div class="rolle">Fundamentarbeiten</div>
+      <p>Für das solide Fundament, auf dem die Stele sicher steht, im wörtlichen wie im übertragenen Sinn, und der Firma Mörchel für die Bereitstellung der Maschinen.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.59s">
+      <h2>Dennis Gausmann</h2>
+      <div class="rolle">Bereitstellung des Grundstücks</div>
+      <p>Dafür, dass die Stele mitten im Dorf ihren Platz gefunden hat. Ein weiterer Dank gilt Jannik Gausmann für die Erstellung der Stromzufuhr für die Stele.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.66s">
+      <h2>Architekturbüro A-Team3</h2>
+      <div class="rolle">Statik &amp; Baugenehmigung</div>
+      <p>Für die Statik und die Baugenehmigung und damit für die sichere Grundlage des gesamten Vorhabens.</p>
+    </article>
+    <article class="karte" style="animation-delay:0.45s">
+      <h2>Lucy Teitz &amp; Ann-Kathrin Pahls</h2>
+      <div class="rolle">Content Creators</div>
+      <p>Herzlichen Dank für die kreativen Ideen und Bilder, für die Umsetzung im digitalen System SiteKiosk Online und für die Pflege der Inhalte.</p>
+    </article>
+    <article class="karte breit" style="animation-delay:0.8s">
+      <h2>… und alle weiteren Beteiligten</h2>
+      <div class="rolle">Sichtbar und im Hintergrund</div>
+      <p>Allen, die mitgedacht, mitgeholfen, Türen geöffnet oder einfach Mut gemacht haben: Ohne euch gäbe es diese Stele nicht.</p>
+    </article>
+  </section>
+
+  <div class="abschluss">
+    <div class="gross">Danke, Brenken!</div>
+    <p>Unser Dorf. Unsere Informationen. Unsere Plattform.<br>
+       Wir freuen uns, den Aushangkasten gemeinsam mit euch weiter mit Leben zu füllen.</p>
+  </div>
+</main>
+
+<footer>
+  <b>Heimat- und Verkehrsverein Brenken e.&nbsp;V.</b> · Brenkener Bote · huv@brenken.de
+</footer>
+
+<script>
+/* Sanftes automatisches Scrollen, falls der Inhalt auf der Stele nicht
+   vollständig auf den Bildschirm passt (z. B. ohne Touch-Bedienung).
+   Pausiert oben und unten; bei Berührung/Mausbewegung kurz angehalten. */
+(function(){
+  var PAUSE_OBEN=8000, PAUSE_UNTEN=6000, PX_PRO_SEK=40;
+  var halt=0, richtung=1, warten=Date.now()+PAUSE_OBEN, letzt=null, pos=0;
+  function stopp(){halt=Date.now()+15000;}
+  ['touchstart','mousedown','wheel','keydown'].forEach(function(e){window.addEventListener(e,stopp,{passive:true});});
+  function schritt(t){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(letzt===null){letzt=t;}
+    var dt=(t-letzt)/1000; letzt=t;
+    var jetzt=Date.now();
+    if(max>4 && jetzt>halt && jetzt>warten){
+      if(richtung===1){
+        pos=Math.min(max,pos+PX_PRO_SEK*dt);
+        window.scrollTo(0,pos);
+        if(pos>=max){richtung=-1;warten=jetzt+PAUSE_UNTEN;}
+      }else{
+        pos=0;window.scrollTo({top:0,behavior:'smooth'});
+        richtung=1;warten=jetzt+PAUSE_OBEN;
+      }
+    }else if(jetzt<=halt){pos=window.scrollY;}
+    requestAnimationFrame(schritt);
+  }
+  requestAnimationFrame(schritt);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zähler</title>
+<!--
+  Nutzerzählung Stele Brenken – unsichtbares Zähl-Element
+  Wird als kleines Webseiten-Element (z. B. 10 x 10 px, unten links) auf Seiten gelegt:
+    content://zaehler.html#Startseite          (Startseite)
+    content://zaehler.html#Bildschirmschoner   (Bildschirmschoner-Seite)
+    content://zaehler.html#Veranstaltungen     (Zielseite eines Startseiten-Buttons) usw.
+  Gezählt wird nur, wenn die Zielseite direkt von der Startseite aus geöffnet wurde (= Button-Tipp),
+  und "Aufgeweckt", wenn nach dem Bildschirmschoner die Startseite kommt (= jemand benutzt die Stele).
+  Keine personenbezogenen Daten: nur Ereignisname + Uhrzeit.
+  Ohne Internet werden die Ereignisse im Browser gepuffert und später nachgesendet.
+-->
+<style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}</style>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  // ======== Einstellungen ========
+  var SKRIPT_URL = 'https://script.google.com/macros/s/AKfycbzVjwvbV3SwoTcEhNeoxJ_Me4gUwMIE4FjnBB2OPCoP2dC1tpS0uoMcDto1h5-v0ehE/exec';   // endet auf /exec
+  var SCHLUESSEL = 'brenken-stele-2026';                 // wie in Code.gs
+  // Zielseiten der Startseiten-Buttons (Schreibweise wie im Element-Link nach dem #)
+  var BUTTONS = ['Aktuelles', 'Veranstaltungen', 'Vereine & Gruppen', 'Sehenswürdigkeiten',
+                 'Dorfkarte', 'Gastronomie', 'Dorfquiz', 'Uganda'];
+  // ===============================
+
+  var LS = window.localStorage;
+  var app = location.protocol === 'kiosk:';           // eigene HuV-Kiosk-App
+  var FEST = 'Uganda';                                      // fester Seitenname (in den Dateien zaehler-<Seite>.html gesetzt)
+  var name = FEST || seitenName();
+  if (!name || !LS) return;
+
+  function seitenName() {
+    var n = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+    if (!n) { var m = /[?&]e=([^&]+)/.exec(location.search); if (m) n = decodeURIComponent(m[1].replace(/\+/g, ' ')); }
+    if (!n) { var f = /zaehler[-_]([^\/]+)\.html?$/i.exec(decodeURIComponent(location.pathname)); if (f) n = f[1]; }
+    return n.trim();
+  }
+  function lesen(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function schreiben(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---- Seite wird sichtbar ----
+  var zuletztSichtbar = 0;
+  function sichtbar() {
+    var jetzt = Date.now();
+    if (jetzt - zuletztSichtbar < 1500) return;      // doppelte Meldungen vermeiden
+    zuletztSichtbar = jetzt;
+    var vorher = lesen('zl_letzte', null);
+    if (name === 'Startseite' && vorher === 'Bildschirmschoner') ereignis('Aufgeweckt');
+    else if (BUTTONS.indexOf(name) >= 0 && vorher === 'Startseite') ereignis(name);
+    schreiben('zl_letzte', name);
+  }
+
+  function ereignis(e) {
+    var ev = { e: e, t: new Date().toISOString() };
+    var puffer = lesen('zl_puffer', []);
+    puffer.push(ev);
+    if (puffer.length > 5000) puffer = puffer.slice(-5000);
+    schreiben('zl_puffer', puffer);
+    if (app) { try { fetch('kiosk://log/?e=' + encodeURIComponent(e) + '&t=' + encodeURIComponent(ev.t)).catch(function () {}); } catch (x) {} }
+    senden();
+  }
+
+  // ---- Senden mit Puffer ----
+  function senden() {
+    if (SKRIPT_URL.indexOf('https://') !== 0) return;
+    var puffer = lesen('zl_puffer', []);
+    if (!puffer.length) return;
+    var sperre = lesen('zl_sperre', 0);
+    if (Date.now() - sperre < 30000) return;          // ein anderes Zähl-Element sendet gerade
+    schreiben('zl_sperre', Date.now());
+    var paket = puffer.slice(0, 200);
+    var alt = Date.now() - 120000;
+    var daten = { k: SCHLUESSEL, quelle: app ? 'App' : (function () { try { return window.parent.HUV_WEBAPP ? 'iPad' : 'Stele'; } catch (x) { return 'Stele'; } })(),
+      ereignisse: paket.map(function (p) { return { e: p.e, t: p.t, n: Date.parse(p.t) < alt }; }) };
+    fetch(SKRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(daten), keepalive: true })
+      .then(function () {
+        var rest = lesen('zl_puffer', []);
+        var gesendet = {}; paket.forEach(function (p) { gesendet[p.t + p.e] = 1; });
+        schreiben('zl_puffer', rest.filter(function (p) { return !gesendet[p.t + p.e]; }));
+        schreiben('zl_sperre', 0);
+        if (rest.length > paket.length) setTimeout(senden, 1000);
+      })
+      .catch(function () { schreiben('zl_sperre', 0); });   // offline: bleibt im Puffer
+  }
+
+  // Sichtbarkeit erkennen: neu geladene Seite oder (falls die Seiten im Hintergrund bereitliegen)
+  // Wechsel von unsichtbar zu sichtbar.
+  if ('IntersectionObserver' in window) {
+    var war = false;
+    new IntersectionObserver(function (eintraege) {
+      var ist = eintraege[eintraege.length - 1].isIntersecting;
+      if (ist && !war) sichtbar();
+      war = ist;
+    }).observe(document.body);
+  } else {
+    sichtbar();
+  }
+  window.addEventListener('online', senden);
+  setInterval(senden, 60000);
+  setTimeout(senden, 3000);
+})();
+</script>
+</body>
+</html>
